@@ -26,34 +26,40 @@
    {:rows 20
     :style {:width "100%"}}
    "(let [canvas (js/document.getElementById \"canvas\")
-         context (.getContext canvas \"2d\")
-         center-x (/ (.-width canvas) 2)
-         center-y (/ (.-height canvas) 2)
-         radius 150
-         segments 120
-         duration 4000
-         started-at (js/performance.now)
-         draw! (fn draw! [now]
-                 (let [fraction (js/Math.min 1 (/ (- now started-at) duration))
-                       visible-segments (js/Math.floor (* fraction segments))]
-                   (.clearRect context 0 0 (.-width canvas) (.-height canvas))
-                   (set! (.-strokeStyle context) \"#2563eb\")
-                   (set! (.-lineWidth context) 4)
-                   (.beginPath context)
-                   (.moveTo context (+ center-x radius) center-y)
-                   (doseq [segment (range 1 (inc visible-segments))]
-                     (let [angle (* (/ segment segments) (* 2 js/Math.PI))]
-                       (.lineTo context
-                                (+ center-x (* radius (js/Math.cos angle)))
-                                (+ center-y (* radius (js/Math.sin angle))))))
-                   (.stroke context)
-                   (if (< fraction 1)
-                     (set! (.-lagrangeAnimationFrame js/window)
-                           (js/requestAnimationFrame draw!))
-                     (set! (.-lagrangeAnimationFrame js/window) nil))))]
-     (set! (.-lagrangeAnimationFrame js/window)
-           (js/requestAnimationFrame draw!))
-     \"Drawing a circle over four seconds...\")"]
+      context (.getContext canvas \"2d\")
+      cx (/ (.-width canvas) 2)
+      cy (/ (.-height canvas) 2)
+      radius 150
+      segments 120
+      started (js/performance.now)
+      last (atom 0)
+      point (fn [i]
+              (let [angle (* (/ i segments) (* 2 js/Math.PI))]
+                [(+ cx (* radius (js/Math.cos angle)))
+                 (+ cy (* radius (js/Math.sin angle)))]))
+      draw! (fn draw! [now]
+              (let [upto (js/Math.floor
+                          (* segments (js/Math.min 1 (/ (- now started) 4000))))
+                    from (deref last)]
+                (when (pos? (- upto from))
+                  (.beginPath context)
+                  (.moveTo context (first (point from)) (second (point from)))
+                  (doseq [i (range (inc from) (inc upto))]
+                    (let [[x y] (point i)]
+                      (.lineTo context x y)))
+                  (.stroke context)
+                  (reset! last upto))
+                (if (not= upto segments)
+                  (set! (.-lagrangeAnimationFrame js/window)
+                        (js/requestAnimationFrame draw!))
+                  (set! (.-lagrangeAnimationFrame js/window) nil))))]
+  (set! (.-strokeStyle context) \"#2563eb\")
+  (set! (.-lineWidth context) 4)
+  (set! (.-lineCap context) \"round\")
+  (set! (.-lineJoin context) \"round\")
+  (set! (.-lagrangeAnimationFrame js/window)
+        (js/requestAnimationFrame draw!))
+  \"Drawing a circle over four seconds...\")"]
   [:div.mt-2
    [:button#play-button.btn.btn-primary.me-2
     {:onClick "playCircle()"}
