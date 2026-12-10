@@ -25,24 +25,35 @@
   [:textarea#code.form-control.font-monospace
    {:rows 20
     :style {:width "100%"}}
-   "(defn primes [i p]
-  (if (some #(zero? (mod i %)) p)
-    (recur (inc i) p)
-    (cons i (lazy-seq (primes (inc i) (conj p i))))))
-
-(take 100 (primes 2 []))"]
+   "(let [canvas (js/document.getElementById \"canvas\")
+      context (.getContext canvas \"2d\")]
+  (set! (.-strokeStyle context) \"#2563eb\")
+  (set! (.-lineWidth context) 4)
+  (.beginPath context)
+  (.moveTo context 40 40)
+  (.lineTo context 560 260)
+  (.stroke context))"]
   [:button#run-button.btn.btn-primary.mt-2
    {:onClick "run()"}
    "Run"]
-  [:pre#output.mt-2]])
+  [:canvas#canvas.mt-2
+   {:width 640
+    :height 400
+    :style {:width "100%"
+            :height "50%"
+            :border "1px solid #ccc"}}]
+  [:div#output.mt-2 {:role "status"}]])
 
 ^:kindly/hide-code
 (kind/scittle
  '(do
     (defn run []
       (let [code (.-value (js/document.getElementById "code"))
-            output-elem (js/document.getElementById "output")]
+            output-elem (js/document.getElementById "output")
+            canvas (js/document.getElementById "canvas")
+            context (.getContext canvas "2d")]
         (try
+          (.clearRect context 0 0 (.-width canvas) (.-height canvas))
           (let [result (js/scittle.core.eval_string code)]
             (set! (.-textContent output-elem) (str result)))
           (catch :default e
