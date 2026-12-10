@@ -26,16 +26,41 @@
    {:rows 20
     :style {:width "100%"}}
    "(let [canvas (js/document.getElementById \"canvas\")
-      context (.getContext canvas \"2d\")]
-  (set! (.-strokeStyle context) \"#2563eb\")
-  (set! (.-lineWidth context) 4)
-  (.beginPath context)
-  (.moveTo context 40 40)
-  (.lineTo context 560 260)
-  (.stroke context))"]
-  [:button#run-button.btn.btn-primary.mt-2
-   {:onClick "run()"}
-   "Run"]
+         context (.getContext canvas \"2d\")
+         center-x (/ (.-width canvas) 2)
+         center-y (/ (.-height canvas) 2)
+         radius 150
+         segments 120
+         duration 4000
+         started-at (js/performance.now)
+         draw! (fn draw! [now]
+                 (let [fraction (js/Math.min 1 (/ (- now started-at) duration))
+                       visible-segments (js/Math.floor (* fraction segments))]
+                   (.clearRect context 0 0 (.-width canvas) (.-height canvas))
+                   (set! (.-strokeStyle context) \"#2563eb\")
+                   (set! (.-lineWidth context) 4)
+                   (.beginPath context)
+                   (.moveTo context (+ center-x radius) center-y)
+                   (doseq [segment (range 1 (inc visible-segments))]
+                     (let [angle (* (/ segment segments) (* 2 js/Math.PI))]
+                       (.lineTo context
+                                (+ center-x (* radius (js/Math.cos angle)))
+                                (+ center-y (* radius (js/Math.sin angle))))))
+                   (.stroke context)
+                   (if (< fraction 1)
+                     (set! (.-lagrangeAnimationFrame js/window)
+                           (js/requestAnimationFrame draw!))
+                     (set! (.-lagrangeAnimationFrame js/window) nil))))]
+     (set! (.-lagrangeAnimationFrame js/window)
+           (js/requestAnimationFrame draw!))
+     \"Drawing a circle over four seconds...\")"]
+  [:div.mt-2
+   [:button#play-button.btn.btn-primary.me-2
+    {:onClick "playCircle()"}
+    "Play"]
+   [:button#reset-button.btn.btn-secondary
+    {:onClick "resetCanvas()"}
+    "Reset"]]
   [:canvas#canvas.mt-2
    {:width 640
     :height 400
@@ -47,16 +72,27 @@
 ^:kindly/hide-code
 (kind/scittle
  '(do
-    (defn run []
-      (let [code (.-value (js/document.getElementById "code"))
-            output-elem (js/document.getElementById "output")
-            canvas (js/document.getElementById "canvas")
+    (defn cancel-animation! []
+      (when-let [frame (.-lagrangeAnimationFrame js/window)]
+        (js/cancelAnimationFrame frame))
+      (set! (.-lagrangeAnimationFrame js/window) nil))
+    (defn clear-canvas! []
+      (let [canvas (js/document.getElementById "canvas")
             context (.getContext canvas "2d")]
+        (.clearRect context 0 0 (.-width canvas) (.-height canvas))))
+    (defn reset-canvas! []
+      (cancel-animation!)
+      (clear-canvas!)
+      (set! (.-textContent (js/document.getElementById "output")) ""))
+    (defn play-circle! []
+      (reset-canvas!)
+      (let [code (.-value (js/document.getElementById "code"))
+            output-elem (js/document.getElementById "output")]
         (try
-          (.clearRect context 0 0 (.-width canvas) (.-height canvas))
           (let [result (js/scittle.core.eval_string code)]
             (set! (.-textContent output-elem) (str result)))
           (catch :default e
             (set! (.-textContent output-elem)
                   (str "Error: " (.-message e)))))))
-    (set! (.-run js/window) run)))
+    (set! (.-playCircle js/window) play-circle!)
+    (set! (.-resetCanvas js/window) reset-canvas!)))
