@@ -189,6 +189,7 @@
     (defn play! []
       (let [code (.-value (js/document.getElementById "code"))
             output-elem (js/document.getElementById "output")]
+        (stop!)
         (try
           (let [result (js/scittle.core.eval_string code)]
             (set! (.-textContent output-elem) (str result)))
