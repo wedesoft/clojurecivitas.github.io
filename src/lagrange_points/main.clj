@@ -132,12 +132,9 @@
 (def width2 (/ (.-width canvas) 2))
 (def height2 (/ (.-height canvas) 2))
 
-(def center earth-pos)
-(def scale (/ 100 earth-radius))
-
-(defn circle [pos radius color]
+(defn circle [{:keys [center scale]} pos radius color]
   (let [[x y _] (add (mult (sub pos center) scale) (vec3 width2 height2 0))
-        r       (max (* radius scale) 2)]
+        r       (max (* radius scale) 1)]
     (.beginPath context)
     (.arc context x y r 0 (* 2 PI))
     (set! (.-fillStyle context) color) 
@@ -150,17 +147,19 @@
 (def iss-earth (+ earth-radius 400e+3))
 (def iss (atom {:position (vec3 (- iss-earth earth-barycentre) 0 0)
                 :speed (vec3 0 (orbital-speed iss-earth) 0)}))
+(def dt 10.0)
+(def view {:center earth-pos :scale (/ 100 earth-radius)})
 
+(defn update!
+  []
+  (circle view (:position @iss) 54.5 \"red\")
+  (swap! iss runge-kutta dt (state-gradient acceleration) state-add state-scale)
+  (set! (.-animationFrame js/window) (js/requestAnimationFrame update!)))
 
 (clear)
-(circle earth-pos earth-radius \"blue\")
-(circle (:position @iss) 54.5 \"red\")
+(circle view earth-pos earth-radius \"blue\")
 
-(def dt 0.5)
-
-(swap! iss runge-kutta dt (state-gradient acceleration) state-add state-scale)
-(circle (:position @iss) 54.5 \"red\")
-@iss
+(update!)
 
 "]
   [:canvas#canvas.mt-2
@@ -184,6 +183,8 @@
 (kind/scittle
  '(do
     (defn stop! []
+      (when-let [frame (.-animationFrame js/window)]
+                (js/cancelAnimationFrame frame))
       (set! (.-textContent (js/document.getElementById "output")) ""))
     (defn play! []
       (let [code (.-value (js/document.getElementById "code"))
