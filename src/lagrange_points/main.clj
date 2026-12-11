@@ -20,6 +20,7 @@
 ;; # Simulation of Motion near Lagrange Points
 ;;
 ;; Test: [Lagrange](https://en.wikipedia.org/wiki/Lagrange_point)
+;; Orbital period: Kepler's third law
 
 (def earth-barycentre 4671e+3)
 (def earth-mass 5.9722e+24)
@@ -33,7 +34,6 @@
 
 (def gravitational-constant 6.674e-11)
 
-;; Kepler's third law
 (def orbital-period (* 2 PI (sqrt (/ (pow earth-moon 3) (* gravitational-constant (+ earth-mass moon-mass))))))
 (/ orbital-period 24 60 60)
 (def omega (vec3 0 0 (/ (* 2 PI) orbital-period)))
