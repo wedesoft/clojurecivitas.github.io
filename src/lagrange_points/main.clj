@@ -129,7 +129,11 @@
     :style {:width "100%"}}
 "(def canvas (js/document.getElementById \"canvas\"))
 (def context (.getContext canvas \"2d\"))
-omega
+(defn orbital-speed [r] (sqrt (/ (* gravitational-constant earth-mass) r)))
+(def iss-radius (+ earth-radius 400e+3))
+(def iss {:position (vec3 (- iss-radius earth-barycentre) 0 0)
+          :speed (vec3 0 (orbital-speed iss-radius) 0)})
+iss
 "]
   [:canvas#canvas.mt-2
    {:width 640
@@ -145,7 +149,7 @@ omega
     {:onClick "resetCanvas()"}
     "Reset"]]
   [:div#output.mt-2 {:role "status"}]
-  [:script {:src "/utils.cljs" :type "application/x-scittle"}]])
+  [:script {:src "utils.cljs" :type "application/x-scittle"}]])
 
 ^:kindly/hide-code
 (kind/scittle
