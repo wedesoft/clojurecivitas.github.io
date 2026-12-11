@@ -129,31 +129,83 @@
     :style {:width "100%"}}
 "(def canvas (js/document.getElementById \"canvas\"))
 (def context (.getContext canvas \"2d\"))
-(def iss-radius (+ earth-radius 400e+3))
-(def iss (atom {:position (vec3 (- iss-radius earth-barycentre) 0 0)
-                :speed (vec3 0 (orbital-speed iss-radius) 0)}))
+(def width2 (/ (.-width canvas) 2))
+(def height2 (/ (.-height canvas) 2))
+
+(def center earth-pos)
+(def scale (/ 100 earth-radius))
+
+(defn circle [pos radius color]
+  (let [[x y _] (add (mult (sub pos center) scale) (vec3 width2 height2 0))
+        r       (max (* radius scale) 2)]
+    (.beginPath context)
+    (.arc context x y r 0 (* 2 PI))
+    (set! (.-fillStyle context) color) 
+    (.fill context)))
+
+(defn clear []
+  (set! (.-fillStyle context) \"black\")
+  (.fillRect context 0 0 (.-width canvas) (.-height canvas)))
+
+(def iss-earth (+ earth-radius 400e+3))
+(def iss (atom {:position (vec3 (- iss-earth earth-barycentre) 0 0)
+                :speed (vec3 0 (orbital-speed iss-earth) 0)}))
+
+
+(clear)
+(circle earth-pos earth-radius \"blue\")
+(circle (:position @iss) 54.5 \"red\")
+
+(def dt 0.5)
+
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
+(swap! iss runge-kutta dt state-gradient state-add state-scale)
+(circle (:position @iss) 54.5 \"red\")
 @iss
+
 "]
   [:canvas#canvas.mt-2
    {:width 640
     :height 400
-    :style {:width "100%"
+    :style {:background "black"
+            :width "100%"
             :height "50%"
             :border "1px solid #ccc"}}]
-  [:div.mt-2
+  [:div.mt-2.d-flex.align-items-center
    [:button#play-button.btn.btn-primary.me-2
     {:onClick "play()"}
     "Play"]
    [:button#reset-button.btn.btn-secondary
-    {:onClick "resetCanvas()"}
-    "Reset"]]
-  [:div#output.mt-2 {:role "status"}]
+    {:onClick "stop()"}
+    "Stop"]
+   [:div#output.ms-3 {:role "status"}]]
   [:script {:src "utils.cljs" :type "application/x-scittle"}]])
 
 ^:kindly/hide-code
 (kind/scittle
  '(do
-    (defn reset-canvas! []
+    (defn stop! []
       (set! (.-textContent (js/document.getElementById "output")) ""))
     (defn play! []
       (let [code (.-value (js/document.getElementById "code"))
@@ -165,4 +217,4 @@
             (set! (.-textContent output-elem)
                   (str "Error: " (.-message e)))))))
     (set! (.-play js/window) play!)
-    (set! (.-resetCanvas js/window) reset-canvas!)))
+    (set! (.-stop js/window) stop!)))
