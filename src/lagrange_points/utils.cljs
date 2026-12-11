@@ -1,3 +1,19 @@
+(def PI js/Math.PI)
+(defn pow [x n] (js/Math.pow x n))
+(defn sqrt [x] (js/Math.sqrt x))
+(defn vec3 [x y z] [x y z])
+(defn add [u v] (mapv + u v))
+(defn sub
+  ([u] (mapv - u))
+  ([u v] (mapv - u v)))
+(defn mag [v] (sqrt (reduce + (map * v v))))
+(defn mult [v s] (map #(* % s) v))
+(defn normalize [v] (mult v (/ 1 (mag v))))
+(defn cross [[ux uy uz] [vx vy vz]]
+  [(- (* uy vz) (* uz vy))
+   (- (* uz vx) (* ux vz))
+   (- (* ux vy) (* uy vx))])
+
 (def earth-barycentre 4671e+3)
 (def earth-mass 5.9722e+24)
 (def earth-radius 6371e+3)
@@ -10,9 +26,7 @@
 
 (def gravitational-constant 6.674e-11)
 
-
 (def orbital-period (* 2 PI (sqrt (/ (pow earth-moon 3) (* gravitational-constant (+ earth-mass moon-mass))))))
-(/ orbital-period 24 60 60)
 (def omega (vec3 0 0 (/ (* 2 PI) orbital-period)))
 
 
@@ -23,24 +37,14 @@
       (let [radial-vector (sub position center)
             radius        (mag radial-vector)
             direction     (normalize radial-vector)
-            gravity       (/ (* mass ^double gravitational-constant) (pow radius 2))]
+            gravity       (/ (* mass gravitational-constant) (pow radius 2))]
         (mult direction (- gravity)))))
-
-
-((gravitation (vec3 0 0 0) earth-mass) (vec3 0 0 earth-radius))
-
-((gravitation (vec3 0 0 0) moon-mass) (vec3 0 0 moon-radius))
 
 
 (defn centrifugal-acceleration
   "Determine centrifugal acceleration in a rotating coordinate system"
   [omega position]
   (sub (cross omega (cross omega position))))
-
-
-((gravitation (vec3 (- earth-barycentre) 0 0) earth-mass) (vec3 moon-barycentre 0 0))
-
-(centrifugal-acceleration omega (vec3 moon-barycentre 0 0))
 
 
 (defn coriolis-acceleration
@@ -65,12 +69,12 @@
 (defn runge-kutta
   "Runge-Kutta integration method"
   [y0 dt dy + *]
-  (let [dt2 (/ ^double dt 2.0)
+  (let [dt2 (/ dt 2.0)
         k1  (dy y0                0.0)
         k2  (dy (+ y0 (* k1 dt2)) dt2)
         k3  (dy (+ y0 (* k2 dt2)) dt2)
         k4  (dy (+ y0 (* k3 dt)) dt)]
-    (+ y0 (* (reduce + [k1 (* k2 2.0) (* k3 2.0) k4]) (/ ^double dt 6.0)))))
+    (+ y0 (* (reduce + [k1 (* k2 2.0) (* k3 2.0) k4]) (/ dt 6.0)))))
 
 
 (defn state-add

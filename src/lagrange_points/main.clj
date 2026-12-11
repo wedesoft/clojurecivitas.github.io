@@ -46,7 +46,7 @@
       (let [radial-vector (sub position center)
             radius        (mag radial-vector)
             direction     (normalize radial-vector)
-            gravity       (/ (* mass ^double gravitational-constant) (pow radius 2))]
+            gravity       (/ (* mass gravitational-constant) (pow radius 2))]
         (mult direction (- gravity)))))
 
 
@@ -88,12 +88,12 @@
 (defn runge-kutta
   "Runge-Kutta integration method"
   [y0 dt dy + *]
-  (let [dt2 (/ ^double dt 2.0)
+  (let [dt2 (/ dt 2.0)
         k1  (dy y0                0.0)
         k2  (dy (+ y0 (* k1 dt2)) dt2)
         k3  (dy (+ y0 (* k2 dt2)) dt2)
         k4  (dy (+ y0 (* k3 dt)) dt)]
-    (+ y0 (* (reduce + [k1 (* k2 2.0) (* k3 2.0) k4]) (/ ^double dt 6.0)))))
+    (+ y0 (* (reduce + [k1 (* k2 2.0) (* k3 2.0) k4]) (/ dt 6.0)))))
 
 
 (defn state-add
@@ -125,12 +125,18 @@
 (kind/hiccup
  [:div
   [:textarea#code.form-control.font-monospace
-   {:rows 20
+   {:rows 10
     :style {:width "100%"}}
 "(def canvas (js/document.getElementById \"canvas\"))
 (def context (.getContext canvas \"2d\"))
-gravitational-constant
+omega
 "]
+  [:canvas#canvas.mt-2
+   {:width 640
+    :height 400
+    :style {:width "100%"
+            :height "50%"
+            :border "1px solid #ccc"}}]
   [:div.mt-2
    [:button#play-button.btn.btn-primary.me-2
     {:onClick "play()"}
@@ -138,14 +144,8 @@ gravitational-constant
    [:button#reset-button.btn.btn-secondary
     {:onClick "resetCanvas()"}
     "Reset"]]
-   [:canvas#canvas.mt-2
-    {:width 640
-     :height 400
-     :style {:width "100%"
-             :height "50%"
-             :border "1px solid #ccc"}}]
-   [:div#output.mt-2 {:role "status"}]
-   [:script {:src "utils.cljs" :type "application/x-scittle"}]])
+  [:div#output.mt-2 {:role "status"}]
+  [:script {:src "/utils.cljs" :type "application/x-scittle"}]])
 
 ^:kindly/hide-code
 (kind/scittle
