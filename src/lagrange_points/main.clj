@@ -129,7 +129,7 @@
     :style {:width "100%"}}
 "(def canvas (js/document.getElementById \"canvas\"))
 (def context (.getContext canvas \"2d\"))
-42
+gravitational-constant
 "]
   [:div.mt-2
    [:button#play-button.btn.btn-primary.me-2
@@ -138,13 +138,14 @@
    [:button#reset-button.btn.btn-secondary
     {:onClick "resetCanvas()"}
     "Reset"]]
-  [:canvas#canvas.mt-2
-   {:width 640
-    :height 400
-    :style {:width "100%"
-            :height "50%"
-            :border "1px solid #ccc"}}]
-  [:div#output.mt-2 {:role "status"}]])
+   [:canvas#canvas.mt-2
+    {:width 640
+     :height 400
+     :style {:width "100%"
+             :height "50%"
+             :border "1px solid #ccc"}}]
+   [:div#output.mt-2 {:role "status"}]
+   [:script {:src "utils.cljs" :type "application/x-scittle"}]])
 
 ^:kindly/hide-code
 (kind/scittle
