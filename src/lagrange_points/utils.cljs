@@ -97,5 +97,5 @@
 (defn state-gradient
   "State change from position and speed dependent acceleration"
   [acceleration]
-  (fn [{::keys [position speed]} _dt]
-    {::position speed ::speed (acceleration position speed)}))
+  (fn [{:keys [position speed]} _dt]
+    {:position speed :speed (acceleration position speed)}))
