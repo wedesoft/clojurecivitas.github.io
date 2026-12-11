@@ -7,7 +7,7 @@
                               :description "Simulation of how space objects move near the Lagrange points of a two body system"
                               :image    "lagrange.png"
                               :type     :post
-                              :date     "2026-12-10"
+                              :date     "2026-12-11"
                               :category :ml
                               :tags     [:physics :gravitation :lagrange-points :simulation]}}}
 
@@ -94,6 +94,31 @@
         k3  (dy (+ y0 (* k2 dt2)) dt2)
         k4  (dy (+ y0 (* k3 dt)) dt)]
     (+ y0 (* (reduce + [k1 (* k2 2.0) (* k3 2.0) k4]) (/ ^double dt 6.0)))))
+
+
+(defn state-add
+  "Add two state hashmaps"
+  [state1 state2]
+  (merge-with add state1 state2))
+
+
+(defn state-scale
+  "Scale a state hashmap"
+  [state scale]
+  (into {} (for [[k v] state] [k (mult v scale)])))
+
+
+(defn state-gradient
+  "Scale a state hashmap"
+  [state scale]
+  (into {} (for [[k v] state] [k (mult v scale)])))
+
+
+(defn state-change
+  "State change from position and speed dependent acceleration"
+  [acceleration]
+  (fn [{::keys [position speed]} _dt]
+    {::position speed ::speed (acceleration position speed)}))
 
 
 ^:kindly/hide-code
