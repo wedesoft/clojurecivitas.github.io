@@ -1,23 +1,23 @@
 ^{:kindly/hide-code true
   :kindly/options {:html/deps [:scittle]}
-  :clay             {:title  "Simulation of Motion near Lagrange Points"
+  :clay             {:title  "Simulation of Gravitation"
                      :external-requirements []
                      :quarto {:author   [:janwedekind]
                               :draft    true
-                              :description "Simulation of how space objects move near the Lagrange points of a two body system"
-                              :image    "lagrange.png"
+                              :description "Simulation of how space objects move inside the Earth-Moon System"
+                              :image    "gravitation.png"
                               :type     :post
-                              :date     "2026-12-11"
+                              :date     "2026-12-12"
                               :category :ml
-                              :tags     [:physics :gravitation :lagrange-points :simulation]}}}
+                              :tags     [:physics :gravitation :gravitation :simulation]}}}
 
 
-(ns lagrange-points.main
+(ns gravitation.main
     (:require [scicloj.kindly.v4.kind :as kind]
               [clojure.math :refer (PI sqrt pow)]
               [fastmath.vector :refer (vec3 cross add sub mult mag normalize)]))
 
-;; # Simulation of Motion near Lagrange Points
+;; # Simulation of Gravitation
 ;;
 ;; Test: [Lagrange](https://en.wikipedia.org/wiki/Lagrange_point)
 ;; Orbital period: Kepler's third law
