@@ -138,8 +138,7 @@
                 :speed (vec3 0 (orbital-speed iss-earth) 0)}))
 (def dt 10.0)
 
-(defn update!
-  []
+(defn update! []
   (circle earth-view (:position @iss) 54.5 \"red\")
   (swap! iss runge-kutta dt (state-gradient acceleration) state-add state-scale)
   (set! (.-animationFrame js/window) (js/requestAnimationFrame update!)))
