@@ -127,42 +127,29 @@
   [:textarea#code.form-control.font-monospace
    {:rows 10
     :style {:width "100%"}}
-"(def canvas (js/document.getElementById \"canvas\"))
-(def context (.getContext canvas \"2d\"))
-(def width2 (/ (.-width canvas) 2))
-(def height2 (/ (.-height canvas) 2))
-
-(defn circle [{:keys [center scale]} pos radius color]
-  (let [[x y _] (add (mult (sub pos center) scale) (vec3 width2 height2 0))
-        r       (max (* radius scale) 1)]
-    (.beginPath context)
-    (.arc context x y r 0 (* 2 PI))
-    (set! (.-fillStyle context) color) 
-    (.fill context)))
-
-(defn clear []
-  (set! (.-fillStyle context) \"black\")
-  (.fillRect context 0 0 (.-width canvas) (.-height canvas)))
-
+"(def earth-canvas (js/document.getElementById \"earth-canvas\"))
+(def earth-view {:context (.getContext earth-canvas \"2d\")
+                 :width (.-width earth-canvas)
+                 :height (.-height earth-canvas)
+                 :center earth-pos
+                 :scale (/ 100 earth-radius)})
 (def iss-earth (+ earth-radius 400e+3))
 (def iss (atom {:position (vec3 (- iss-earth earth-barycentre) 0 0)
                 :speed (vec3 0 (orbital-speed iss-earth) 0)}))
 (def dt 10.0)
-(def view {:center earth-pos :scale (/ 100 earth-radius)})
 
 (defn update!
   []
-  (circle view (:position @iss) 54.5 \"red\")
+  (circle earth-view (:position @iss) 54.5 \"red\")
   (swap! iss runge-kutta dt (state-gradient acceleration) state-add state-scale)
   (set! (.-animationFrame js/window) (js/requestAnimationFrame update!)))
 
-(clear)
-(circle view earth-pos earth-radius \"blue\")
+(clear! earth-view)
+(circle earth-view earth-pos earth-radius \"blue\")
 
 (update!)
-
 "]
-  [:canvas#canvas.mt-2
+  [:canvas#earth-canvas.mt-2
    {:width 640
     :height 400
     :style {:background "black"

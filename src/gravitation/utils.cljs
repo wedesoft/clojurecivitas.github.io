@@ -99,3 +99,21 @@
   [acceleration]
   (fn [{:keys [position speed]} _dt]
     {:position speed :speed (acceleration position speed)}))
+
+
+(defn clear!
+  "Clear canvas using the specified context"
+  [{:keys [width height context]}]
+  (set! (.-fillStyle context) \"black\")
+  (.fillRect context 0 0 width height))
+
+
+(defn circle
+  "Determine coordinates of circle and draw it using the context"
+  [{:keys [context width height center scale]} pos radius color]
+  (let [[x y _] (add (mult (sub pos center) scale) (vec3 (/ width 2) (/ height 2) 0))
+        r       (max (* radius scale) 1)]
+    (.beginPath context)
+    (.arc context x y r 0 (* 2 PI))
+    (set! (.-fillStyle context) color)
+    (.fill context)))
